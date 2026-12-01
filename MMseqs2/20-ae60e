@@ -1,0 +1,35 @@
+#%Module1.0#####################################################################
+##
+## MMSeqs2 modulefile (20-ae60e)
+##
+## Build selection, evaluated at module load time:
+##   GPU build:  only when the job has a GPU allocated
+##               (SLURM_JOB_GPUS or CUDA_VISIBLE_DEVICES is set)
+##   AVX2 build: otherwise, when the node CPU reports avx2
+##   Standard:   otherwise
+##
+proc ModulesHelp { } {
+    puts stderr "\tMMseqs2 20-ae60e - ultra fast and sensitive search and clustering suite"
+}
+
+module-whatis	"mmseqs2-20-ae60e"
+
+set      hpcc_modules    $::env(HPCC_MODULES)
+set      base            ${hpcc_modules}/mmseqs2/20-ae60e
+
+set      gpu_allocated   0
+foreach var {SLURM_JOB_GPUS CUDA_VISIBLE_DEVICES} {
+    if { [info exists ::env($var)] && $::env($var) ne "" } {
+        set gpu_allocated 1
+    }
+}
+
+set      has_avx2        [expr {![catch {exec grep -qw avx2 /proc/cpuinfo}]}]
+
+if { $gpu_allocated } {
+    prepend-path    PATH    ${base}-gpu/bin
+} elseif { $has_avx2 } {
+    prepend-path    PATH    ${base}-avx2/bin
+} else {
+    prepend-path    PATH    ${base}/bin
+}
