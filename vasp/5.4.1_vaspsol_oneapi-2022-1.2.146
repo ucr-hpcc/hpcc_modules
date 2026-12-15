@@ -17,3 +17,6 @@ module load oneapi/2022.1.2.146
 
 prepend-path    PATH            ${hpcc_modules}/vasp/5.4.1_vaspsol_oneapi-2022.1.2.146/bin
 
+# Limit UCX InfiniBand registration cache size
+setenv          UCX_IB_RCACHE_MAX_REGIONS       1000
+
