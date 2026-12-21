@@ -13,7 +13,7 @@ module-whatis	"openfoam-org-13"
 set      hpcc_modules    $::env(HPCC_MODULES)
 set      foam_dir        ${hpcc_modules}/openfoam-org/13/OpenFOAM-13
 
-module load openmpi/4.1.2_slurm-24.11.1_mpi1-compat
+module load openmpi/4.1.2
 
 if { [module-info mode load] || [module-info mode switch2] } {
     puts stdout "source ${foam_dir}/etc/bashrc;"

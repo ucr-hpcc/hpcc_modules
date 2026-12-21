@@ -14,7 +14,7 @@ module-whatis	"amber-22_mpi_cuda"
 set      hpcc_modules    $::env(HPCC_MODULES)
 
 module load miniconda3
-module load openmpi/4.1.2_slurm-23.02.2_mpi1-compat
+module load openmpi/4.1.2
 module load cuda/11.4
 module load nccl/2.18.1-1
 
