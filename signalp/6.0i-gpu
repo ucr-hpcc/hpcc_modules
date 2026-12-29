@@ -1,23 +1,31 @@
 #%Module1.0#####################################################################
 ##
-## signalp modulefile
+## signalp modulefile: picks the PyTorch build that supports this node's GPU
 ##
 proc ModulesHelp { } {
-        global version prefix
-
         puts stderr "\tsignalp- Adds signalp to your path"
+        puts stderr "\tP100/K80 nodes: PyTorch 1.13.1 (cu117). All other GPUs: PyTorch 2.8.0 (cu128)."
 }
 
-module-whatis	"signalp-6.0i-gpu-torch2.8"
+module-whatis	"signalp-6.0i-gpu (PyTorch chosen by GPU type)"
 
 set      hpcc_modules    $::env(HPCC_MODULES)
+
+# PyTorch 2.8.0 has no kernels for P100 and K80; 1.13.1 has none for H100 and Blackwell.
+# No GPU here (login node): nvidia-smi fails and the newer build is used.
+set      signalp_env     "6.0i-gpu-torch2.8"
+if { ![catch {exec nvidia-smi --query-gpu=name --format=csv,noheader} gpu_name] && [regexp {P100|K80} $gpu_name] } {
+    set  signalp_env     "6.0i-gpu"
+}
+
+# Keep packages in ~/.local from replacing the ones in this environment
+setenv   PYTHONNOUSERSITE 1
 
 # Load miniconda
 module load miniconda3
 
 if { [module-info mode load] || [module-info mode switch2] } {
-    puts stdout "module load miniconda3; conda activate ${hpcc_modules}/signalp/6.0i-gpu-torch2.8/env;"
+    puts stdout "module load miniconda3; conda activate ${hpcc_modules}/signalp/${signalp_env}/env;"
 } elseif { [module-info mode remove] && ![module-info mode switch3] } {
     puts stdout "conda deactivate;"
 }
-
